@@ -21,7 +21,7 @@ This remains a development raw-audio harness, not voice conversion. The native
 module runs in the CLI process, so native crashes can still terminate the process.
 The native ring/worker pipeline is connected to live audio. No production sidecar,
 AI inference or drift controller exists yet. A separate silent macOS driver
-prototype is built but not installed or connected to the worker. Physical speaker output cannot be guaranteed silent
+prototype was installed and tested on 13 November 2026, but is not connected to the worker. Physical speaker output cannot be guaranteed silent
 by an independent endpoint after the process exits.
 
 Counters do not measure end-to-end latency or hardware underruns. Native backend

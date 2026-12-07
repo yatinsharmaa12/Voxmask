@@ -30,6 +30,12 @@ Close invalidates the epoch. The endpoint's default behavior for a closed produc
 missing block, stale block or validation error is zero-filled output. There is no
 raw-input fallback.
 
+A validator/session is single-use once its handshake succeeds, including after
+close. A subsequent connection requires a new session object and fresh epoch.
+The mailbox retains the original capture timestamp: publication cannot renew the
+250 ms source-age allowance. Overflowing output-frame ranges are rejected, and
+publication refusal closes the session instead of reporting successful delivery.
+
 The wire format must be serialized explicitly as little-endian fixed-width fields;
 the C++ structs are test representations, not a promise that padding can be sent
 between processes. A real transport must frame messages, bound message size, reject

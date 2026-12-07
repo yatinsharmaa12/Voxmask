@@ -124,10 +124,10 @@ int main(int argc,char **argv){
     for(float sample:closed)assert(sample==0);
     hello.epoch=8;
     assert(voxmask::wire::encode_hello(hello,helloBytes.data(),helloBytes.size()));
-    assert(helloFn(helloBytes.data(),helloBytes.size()));
+    assert(!helloFn(helloBytes.data(),helloBytes.size())); // a closed session cannot be reused
     block.epoch=8;block.sequence=2;
     blockSize=voxmask::wire::encode_block(block,blockBytes.data(),blockBytes.size());
-    assert(!blockFn(blockBytes.data(),blockSize,4096)); // missing sequence zero
+    assert(!blockFn(blockBytes.data(),blockSize,4096)); // closed epoch stays silent
     closed.fill(1);
     assert((*d)->DoIOOperation(d,device,stream,10,kAudioServerPlugInIOOperationReadInput,16,&cycle,closed.data(),nullptr)==noErr);
     for(float sample:closed)assert(sample==0);

@@ -15,6 +15,10 @@ namespace voxmask {
 // affected slot instead of returning torn audio. No allocation or locks in read().
 class ProducerMailbox final {
 public:
+    static_assert(std::atomic<uint32_t>::is_always_lock_free,
+                  "HAL sample atomics must be lock-free");
+    static_assert(std::atomic<uint64_t>::is_always_lock_free,
+                  "HAL timeline atomics must be lock-free");
     static constexpr uint64_t max_age_ns = 250000000;
     static constexpr size_t slot_count = 8;
 

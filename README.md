@@ -1,4 +1,9 @@
-# VoxMask — M1 native audio harness
+# VoxMask — audio prototype
+
+Prototype scope: native capture diagnostics, opt-in raw headphone monitoring,
+bounded worker queues, producer wire/session validation, and a silent macOS HAL
+driver with isolated synthetic mailbox tests. See [prototype delivery status](docs/prototype-status.md)
+for current verification and the gates required for a full voice-conversion app.
 
 This development slice lists devices, captures numeric audio diagnostics, and
 optionally monitors original microphone audio through a selected output.
@@ -19,6 +24,8 @@ The local module path is provisional. There are no external Go module dependenci
 A pinned miniaudio header is vendored with its upstream license and source hash.
 
 ```sh
+bash tools/verify-prototype.sh # complete offline prototype checks; no capture or installation
+
 go test ./...
 go test -race ./...
 go vet ./...
@@ -143,8 +150,8 @@ bash tools/test-macos-hal.sh thread
 See [M2 status and installation prerequisites](docs/M2-macos-virtual-microphone.md).
 The driver is kept separate from the raw-monitor harness and has no physical input.
 
-The silent prototype is now installed on the development Mac and Core Audio has
-enumerated it successfully. A three-second system read test observed 281 callbacks,
+On 13 November 2026, an earlier silent prototype was installed on the development
+Mac and Core Audio enumerated it successfully. A three-second system read test observed 281 callbacks,
 143,872 zero-valued frames and no invalid buffers. The endpoint still produces only
 silence; the next M2 task is authenticated producer transport and multi-client
 validation.
@@ -152,5 +159,6 @@ validation.
 The producer validation layer and HAL callback mailbox are implemented and tested.
 The isolated test now sends serialized producer messages through the validation and
 sample-placement path before the HAL callback reads them.
-The installed HAL remains the earlier silent build. There is still no cross-process
+The historical installation was not updated by the prototype verification command.
+There is still no cross-process
 connection from the desktop application; see [producer transport contract](docs/native-producer-transport.md).

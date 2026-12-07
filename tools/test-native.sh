@@ -39,3 +39,14 @@ mkdir -p "$repo_dir/build/native-tests"
   "-fsanitize=$sanitizers" "$repo_dir/native/tests/producer_wire_test.cpp" \
   -o "$repo_dir/build/native-tests/producer-wire-$sanitizers"
 "$repo_dir/build/native-tests/producer-wire-$sanitizers"
+
+platform_libs=()
+case "$(uname -s)" in
+  Darwin) platform_libs=(-framework CoreFoundation -framework CoreAudio -framework AudioToolbox) ;;
+  Linux) platform_libs=(-ldl -lm) ;;
+esac
+"${CXX:-clang++}" -std=c++17 -O1 -g -fno-omit-frame-pointer -pthread \
+  "-fsanitize=$sanitizers" "$repo_dir/native/tests/abi_test.cpp" \
+  "$repo_dir/native/audio/audio.cpp" "${platform_libs[@]}" \
+  -o "$repo_dir/build/native-tests/abi-$sanitizers"
+"$repo_dir/build/native-tests/abi-$sanitizers"
