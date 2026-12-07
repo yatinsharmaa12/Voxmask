@@ -71,9 +71,17 @@ copy validated 48 kHz blocks into the mailbox with HAL sample-time alignment. Th
 adapter must be tested with producer crash, disconnect, token mismatch, stale output
 and simultaneous clients before the silent endpoint can carry transformed audio.
 
-The bundle now declares `local.voxmask.producer` in its Info.plist. Declaration
-alone does not publish a Mach port or authenticate a client. The next implementation
-must establish the service in the plug-in process, use an OS peer identity check,
-perform the hello/token exchange off the real-time thread, and hand only copied
-validated frames to the real-time mailbox. `DoIOOperation` must never send a Mach
-message, allocate, wait, or parse untrusted variable-length data.
+The bundle declares `local.voxmask.producer` in its Info.plist. Declaration
+alone does not publish a Mach port or authenticate a client. The SDK describes an
+allowlist of services the plug-in may access, not permission to register a server
+in the audio host. A broker/service lifecycle and plug-in connection are still
+required. `DoIOOperation` must never send a Mach message, allocate, wait, or parse
+untrusted variable-length data.
+
+## Isolated Mach adapter
+
+`native/platform/macos/transport/mach_receiver.hpp` now implements bounded
+cross-process delivery into a `ProducerSession`. This adapter runs only in an
+isolated test executable; it is not compiled into the HAL bundle. See
+[the Mach adapter status](macos-mach-transport.md) for verified behavior and the
+remaining service/identity integration gates.

@@ -117,6 +117,16 @@ behavior and real OS multi-client capture remain unverified.
 5. Test the transport with synthetic marker audio before any model integration.
 6. Implement distribution signing, installer rollback and supported-OS qualification.
 
+Follow-up: an [isolated Mach adapter](macos-mach-transport.md) now passes synthetic
+cross-process delivery, audit-peer/token validation, producer-loss, and malformed
+message tests under both sanitizer configurations. It is not connected to the HAL
+bundle; broker/service provisioning and actual audio-host validation remain.
+
+On 8 December, [broker-to-HAL integration](macos-broker-hal.md) also passed in an
+isolated test host, including callback output, reconnection, crash silence, and
+bundle unload. Production service identity/provisioning and installed-host wiring
+remain outstanding; no new driver was installed.
+
 Do not connect the existing raw-monitor worker to the virtual microphone as a
 user-facing feature. It does not transform voices. The eventual normal producer
 must publish only validated converted audio.

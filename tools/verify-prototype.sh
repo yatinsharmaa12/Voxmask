@@ -17,6 +17,11 @@ bin/voxmask-audio buffer-check
 bash tools/test-native.sh address,undefined
 bash tools/test-native.sh thread
 if [[ "$(uname -s)" == Darwin ]]; then
+  bash tools/test-macos-transport.sh address,undefined
+  bash tools/test-macos-transport.sh thread
+  bash tools/test-macos-broker.sh address,undefined
+  bash tools/test-macos-broker.sh thread
+  bash tools/build-macos-broker.sh
   bash tools/test-macos-hal.sh address,undefined
   bash tools/test-macos-hal.sh thread
   bash tools/build-macos-hal.sh

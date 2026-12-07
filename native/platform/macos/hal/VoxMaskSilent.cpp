@@ -11,10 +11,15 @@
 #include <algorithm>
 #include <time.h>
 #include "../../../audio/producer_mailbox.hpp"
+#ifdef VOXMASK_HAL_BROKER_TESTING
+#include "../broker/hal_worker.hpp"
+#endif
 #ifdef VOXMASK_HAL_TESTING
 #include "../../../audio/producer_session.hpp"
 #include "../../../audio/producer_wire.hpp"
 #endif
+
+
 
 namespace {
 constexpr AudioObjectID plugin=kAudioObjectPlugInObject, device=2, stream=3;
@@ -319,5 +324,30 @@ extern "C" __attribute__((visibility("default"))) bool VoxMaskTestBlock(
 }
 extern "C" __attribute__((visibility("default"))) void VoxMaskTestClose(uint64_t epoch){
     if(testSession.active() && epoch==testSession.current_epoch()) testSession.close();
+}
+#endif
+
+#ifdef VOXMASK_HAL_BROKER_TESTING
+namespace {
+uint64_t brokerFrame() noexcept {
+    if (ticksPerFrame <= 0) return 0;
+    return static_cast<uint64_t>((mach_absolute_time() - anchor) / ticksPerFrame);
+}
+voxmask::broker::HalWorker brokerWorker(producerMailbox, brokerFrame);
+struct TestPeer { pid_t pid; uid_t uid; };
+bool authorizeTestPeer(audit_token_t peer, void* context) noexcept {
+    const auto* expected = static_cast<TestPeer*>(context);
+    return audit_token_to_pid(peer) == expected->pid && audit_token_to_euid(peer) == expected->uid;
+}
+}
+extern "C" __attribute__((visibility("default"))) bool VoxMaskTestBrokerConnect(
+    mach_port_t service, pid_t pid, uid_t uid) {
+    TestPeer expected{pid, uid};
+    return brokerWorker.start(service, authorizeTestPeer, &expected);
+}
+extern "C" __attribute__((visibility("default"))) void VoxMaskTestBrokerStop() { brokerWorker.stop(); }
+extern "C" __attribute__((visibility("default"))) uint64_t VoxMaskTestBrokerFrame() { return brokerWorker.last_frame(); }
+extern "C" __attribute__((visibility("default"))) uint32_t VoxMaskTestBrokerEvent() {
+    return static_cast<uint32_t>(brokerWorker.event());
 }
 #endif

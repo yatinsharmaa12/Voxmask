@@ -14,6 +14,12 @@ document the remaining release gates. This is not a completed voice-conversion a
   authenticated cross-process connection.
 - macOS silent HAL prototype, isolated synthetic producer tests, development
   bundle build/signing, and separate manual installation/removal tooling.
+- Follow-up: isolated Mach cross-process sender/receiver with kernel audit-peer
+  checks, capability validation, bounded messages, and producer-loss expiry; see
+  [transport progress](macos-mach-transport.md). The installed HAL is not connected yet.
+- Follow-up on 8 December: [broker-to-HAL integration](macos-broker-hal.md) passes
+  in an isolated test host. A signed-peer policy and silent launchd broker executable
+  build successfully; production configuration and installed-host wiring remain.
 - One-command offline verification: `bash tools/verify-prototype.sh` from the project root.
 
 Build outputs are `bin/voxmask-audio` and, on macOS,
@@ -57,7 +63,7 @@ installed-driver or physical-device qualification run.
 | --- | --- |
 | Models | Two licensed synthetic presets, signed bundle provenance, offline inference, measured quality and speaker-identity evaluation |
 | Media host | Separate supervised process, controller lease, model framing/resampling, clock drift handling, transformed-only monitoring |
-| macOS transport | Authenticated Mach-service broker/adapter, peer identity checks, disconnect/crash tests, synthetic end-to-end delivery |
+| macOS transport | Isolated adapter and child-process fault tests pass; service broker, signed-code authorization, protected handoff, and real HAL end-to-end delivery remain |
 | Desktop app | Session controller and Wails/React interface, settings, meters, errors, and explicit calling-app routing guidance |
 | Hardware | Permission denial/revocation, headphones, USB/hotplug, suspend/resume, long runs, independent latency measurements |
 | Endpoint | Actual OS simultaneous readers, calling-app compatibility, uninstall/reinstall, service restart and failure qualification |

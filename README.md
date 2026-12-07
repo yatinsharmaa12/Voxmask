@@ -162,3 +162,14 @@ sample-placement path before the HAL callback reads them.
 The historical installation was not updated by the prototype verification command.
 There is still no cross-process
 connection from the desktop application; see [producer transport contract](docs/native-producer-transport.md).
+
+An isolated Mach transport adapter now delivers synthetic PCM from a separate
+process to the mailbox, checking kernel audit identity, capability token, framing,
+and a producer lease. Both sanitizer suites pass. This is not connected to the
+installed driver; see [Mach transport progress](docs/macos-mach-transport.md).
+
+The next increment connects a separate broker process to the HAL callback in an
+isolated host, including authenticated port handoff, worker shutdown, reconnection,
+and broker-crash silence. A signing-policy implementation and silent launchd broker
+executable are included. Production service configuration and installed-host
+integration remain gated; see [broker/HAL status](docs/macos-broker-hal.md).

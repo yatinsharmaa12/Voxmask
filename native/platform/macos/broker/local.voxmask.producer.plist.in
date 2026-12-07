@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Review template only. No installer consumes this file. Resolve the service
+     domain/account and both signing policies before generating an installable plist. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>local.voxmask.producer</string>
+<key>ProgramArguments</key><array>
+<string>__ABSOLUTE_SIGNED_BROKER_EXECUTABLE__</string>
+<string>--peer-requirement</string>
+<string>__DESIGNATED_AUDIO_HOST_REQUIREMENT__</string>
+</array>
+<key>UserName</key><string>__DEDICATED_SERVICE_ACCOUNT__</string>
+<key>MachServices</key><dict><key>local.voxmask.producer</key><true/></dict>
+<key>ThrottleInterval</key><integer>30</integer>
+<key>ProcessType</key><string>Background</string>
+</dict></plist>
