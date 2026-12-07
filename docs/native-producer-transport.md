@@ -48,8 +48,18 @@ allocates. A test-only injection symbol proves that two clients receive the same
 synthetic block and that closing an epoch returns silence. The production bundle
 does not export this injection symbol.
 
-The protocol and callback mailbox are ready for a transport adapter, not yet a
-connected producer. The next adapter should use a Mach service listed under
+`native/audio/producer_wire.hpp` now serializes hello and audio messages with
+explicit little-endian fields, exact lengths and bounded sample counts.
+`native/audio/producer_session.hpp` combines token/sequence validation with HAL
+sample-time placement. It schedules accepted blocks 20 ms ahead of the trusted
+HAL clock, advances contiguous blocks without a gap, and resets placement if the
+producer falls more than 10 ms behind. These are initial scheduling rules, not
+measured latency. A rejected block closes the session and silences the mailbox.
+The isolated HAL test uses serialized messages and covers bad token, two readers,
+normal close and missing sequence. Both native sanitizer suites pass.
+
+The receiver and callback mailbox are ready for a transport adapter, not yet a
+connected desktop producer. The next adapter should use a Mach service listed under
 `AudioServerPlugIn_MachServices` in the plug-in bundle, authenticate the peer,
 copy validated 48 kHz blocks into the mailbox with HAL sample-time alignment. The
 adapter must be tested with producer crash, disconnect, token mismatch, stale output

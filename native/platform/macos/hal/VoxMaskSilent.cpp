@@ -11,6 +11,10 @@
 #include <algorithm>
 #include <time.h>
 #include "../../../audio/producer_mailbox.hpp"
+#ifdef VOXMASK_HAL_TESTING
+#include "../../../audio/producer_session.hpp"
+#include "../../../audio/producer_wire.hpp"
+#endif
 
 namespace {
 constexpr AudioObjectID plugin=kAudioObjectPlugInObject, device=2, stream=3;
@@ -298,11 +302,22 @@ extern "C" __attribute__((visibility("default"))) void *VoxMaskFactory(CFAllocat
 #ifdef VOXMASK_HAL_TESTING
 // Only present in the isolated test bundle. Production audio requires an
 // authenticated transport worker; no injection symbol ships in the driver.
-extern "C" __attribute__((visibility("default"))) void VoxMaskTestPublish(
-    const voxmask::ProducerBlock *block,uint64_t output_frame){
-    if(block)producerMailbox.publish(*block,output_frame,clock_gettime_nsec_np(CLOCK_MONOTONIC));
+namespace {
+std::array<uint8_t,32> testToken(){std::array<uint8_t,32> token{};token[0]=71;return token;}
+voxmask::ProducerSession testSession(producerMailbox,testToken());
+}
+extern "C" __attribute__((visibility("default"))) bool VoxMaskTestHello(
+    const uint8_t *bytes,size_t size){
+    voxmask::ProducerHello hello{};
+    return voxmask::wire::decode_hello(bytes,size,hello) && testSession.begin(hello);
+}
+extern "C" __attribute__((visibility("default"))) bool VoxMaskTestBlock(
+    const uint8_t *bytes,size_t size,uint64_t now_frame){
+    voxmask::ProducerBlock block{};
+    if(!voxmask::wire::decode_block(bytes,size,block)){testSession.close();return false;}
+    return testSession.receive(block,clock_gettime_nsec_np(CLOCK_MONOTONIC),now_frame).accepted;
 }
 extern "C" __attribute__((visibility("default"))) void VoxMaskTestClose(uint64_t epoch){
-    producerMailbox.close(epoch);
+    if(testSession.active() && epoch==testSession.current_epoch()) testSession.close();
 }
 #endif

@@ -82,7 +82,7 @@ public:
             last_reject = hello.epoch == 0 ? ProducerReject::bad_epoch : ProducerReject::bad_token;
             return false;
         }
-        if (active) {
+        if (epoch != 0) {
             // A producer can only replace itself through a new validator/session.
             last_reject = ProducerReject::bad_epoch;
             return false;

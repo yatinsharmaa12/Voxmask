@@ -57,6 +57,9 @@ int main() {
     assert(validator.accept_block(block, 1'010'000'000).accepted);
     validator.close(77);
     assert(!validator.is_active());
+    assert(!validator.establish(hello, token));
+    hello.epoch++;
+    assert(!validator.establish(hello, token));
     assert(validator.accept_block(block, 1'010'000'000).reject == ProducerReject::bad_epoch);
     std::cout << "producer protocol: token, epoch, format, sequence, age, finite-data and close checks passed\n";
 }

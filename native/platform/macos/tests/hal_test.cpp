@@ -15,6 +15,7 @@
 #include <atomic>
 #include <iostream>
 #include "../../../audio/producer_protocol.hpp"
+#include "../../../audio/producer_wire.hpp"
 
 std::atomic<unsigned> notifications{0};
 OSStatus changed(AudioServerPlugInHostRef,AudioObjectID,UInt32,const AudioObjectPropertyAddress *){notifications.fetch_add(1);return noErr;}
@@ -89,17 +90,28 @@ int main(int argc,char **argv){
         }
     };
     std::thread first([&]{silence(10);}),second([&]{silence(20);});first.join();second.join();
-    using Publish=void (*)(const voxmask::ProducerBlock *,uint64_t);
+    using Hello=bool (*)(const uint8_t *,size_t);
+    using Block=bool (*)(const uint8_t *,size_t,uint64_t);
     using Close=void (*)(uint64_t);
-    auto publish=reinterpret_cast<Publish>(dlsym(bundle,"VoxMaskTestPublish"));
+    auto helloFn=reinterpret_cast<Hello>(dlsym(bundle,"VoxMaskTestHello"));
+    auto blockFn=reinterpret_cast<Block>(dlsym(bundle,"VoxMaskTestBlock"));
     auto close=reinterpret_cast<Close>(dlsym(bundle,"VoxMaskTestClose"));
-    assert(publish && close);
+    assert(helloFn && blockFn && close);
+    voxmask::ProducerHello hello{};hello.epoch=7;hello.capability_token[0]=72;
+    std::array<uint8_t,voxmask::wire::hello_size> helloBytes{};
+    assert(voxmask::wire::encode_hello(hello,helloBytes.data(),helloBytes.size()));
+    assert(!helloFn(helloBytes.data(),helloBytes.size())); // bad capability
+    hello.capability_token[0]=71;
+    assert(voxmask::wire::encode_hello(hello,helloBytes.data(),helloBytes.size()));
+    assert(helloFn(helloBytes.data(),helloBytes.size()));
     voxmask::ProducerBlock block{};
     block.epoch=7;block.frames=8;block.capture_time_ns=clock_gettime_nsec_np(CLOCK_MONOTONIC);
     for(unsigned i=0;i<block.frames;++i)block.samples[i]=float(i+1)/16;
-    publish(&block,4096);
+    std::array<uint8_t,voxmask::wire::max_block_size> blockBytes{};
+    auto blockSize=voxmask::wire::encode_block(block,blockBytes.data(),blockBytes.size());
+    assert(blockFn(blockBytes.data(),blockSize,4096));
     cycle.mInputTime.mFlags=kAudioTimeStampSampleTimeValid;
-    cycle.mInputTime.mSampleTime=4096;
+    cycle.mInputTime.mSampleTime=5056; // 20 ms lead, computed by receiver
     for(UInt32 client:{10u,20u}){
         std::array<float,16> pcm{};
         assert((*d)->DoIOOperation(d,device,stream,client,kAudioServerPlugInIOOperationReadInput,16,&cycle,pcm.data(),nullptr)==noErr);
@@ -108,6 +120,15 @@ int main(int argc,char **argv){
     }
     close(block.epoch);
     std::array<float,16> closed{};closed.fill(1);
+    assert((*d)->DoIOOperation(d,device,stream,10,kAudioServerPlugInIOOperationReadInput,16,&cycle,closed.data(),nullptr)==noErr);
+    for(float sample:closed)assert(sample==0);
+    hello.epoch=8;
+    assert(voxmask::wire::encode_hello(hello,helloBytes.data(),helloBytes.size()));
+    assert(helloFn(helloBytes.data(),helloBytes.size()));
+    block.epoch=8;block.sequence=2;
+    blockSize=voxmask::wire::encode_block(block,blockBytes.data(),blockBytes.size());
+    assert(!blockFn(blockBytes.data(),blockSize,4096)); // missing sequence zero
+    closed.fill(1);
     assert((*d)->DoIOOperation(d,device,stream,10,kAudioServerPlugInIOOperationReadInput,16,&cycle,closed.data(),nullptr)==noErr);
     for(float sample:closed)assert(sample==0);
     assert((*d)->DoIOOperation(d,device,stream,10,kAudioServerPlugInIOOperationReadInput,1,&cycle,nullptr,nullptr)==kAudioHardwareIllegalOperationError);

@@ -150,5 +150,7 @@ silence; the next M2 task is authenticated producer transport and multi-client
 validation.
 
 The producer validation layer and HAL callback mailbox are implemented and tested.
+The isolated test now sends serialized producer messages through the validation and
+sample-placement path before the HAL callback reads them.
 The installed HAL remains the earlier silent build. There is still no cross-process
 connection from the desktop application; see [producer transport contract](docs/native-producer-transport.md).

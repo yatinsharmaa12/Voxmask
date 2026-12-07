@@ -33,6 +33,8 @@ requires an installed-device integration test.
   fixed format negotiation, client lifecycle, clock mapping and mailbox read callback.
 - `native/audio/producer_mailbox.hpp`: atomic bounded audio handoff with silence on
   gaps, stale blocks and producer close.
+- `native/audio/producer_wire.hpp` and `producer_session.hpp`: bounded message
+  serialization, validation and placement on the trusted HAL sample timeline.
 - `native/platform/macos/hal/Info.plist`: bundle identity and CFPlugIn factory mapping.
 - `native/platform/macos/tests/hal_test.cpp`: dynamically loaded mock-host tests.
 - `tools/build-macos-hal.sh`: build the local architecture and ad-hoc sign the bundle.
@@ -83,8 +85,9 @@ seed stays fixed because this implementation never resets the clock while loaded
 - Checked monotonic sample/host timestamps and their 48 kHz conversion.
 - Repeated the mock-host suite with AddressSanitizer/UndefinedBehaviorSanitizer and
   ThreadSanitizer instrumentation on both the plug-in and host.
-- Tested synthetic mailbox delivery to two mock HAL clients, producer close,
-  stale blocks and concurrent readers/writer under sanitizers. The production
+- Tested serialized synthetic audio delivery to two mock HAL clients, token and
+  sequence rejection, producer close, stale blocks and concurrent readers/writer
+  under sanitizers. The production
   bundle exports no test injection entry point.
 
 These checks do not exercise Core Audio's actual plug-in loader, sandbox, device
@@ -107,8 +110,8 @@ behavior and real OS multi-client capture remain unverified.
 3. Design an authenticated producer transport that satisfies the audio host's
    sandbox/identity requirements. The SDK documents explicit Mach-service allowlists
    for plug-in IPC; an arbitrary user-process socket is not assumed to work.
-   The protocol validator and bundle service declaration are now in place; the
-   broker/plug-in Mach-port implementation remains.
+   The wire codec, session validator, mailbox and bundle service declaration are
+   in place; the broker/plug-in Mach-port implementation remains.
 4. Bounded-age/epoch validation and mailbox silence on close are implemented in
    source. Detecting real producer loss and closing its epoch requires the IPC worker.
 5. Test the transport with synthetic marker audio before any model integration.

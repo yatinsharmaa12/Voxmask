@@ -24,3 +24,18 @@ mkdir -p "$repo_dir/build/native-tests"
   "-fsanitize=$sanitizers" "$repo_dir/native/tests/producer_protocol_test.cpp" \
   -o "$repo_dir/build/native-tests/producer-protocol-$sanitizers"
 "$repo_dir/build/native-tests/producer-protocol-$sanitizers"
+
+"${CXX:-clang++}" -std=c++17 -O1 -g -fno-omit-frame-pointer -pthread \
+  "-fsanitize=$sanitizers" "$repo_dir/native/tests/producer_mailbox_test.cpp" \
+  -o "$repo_dir/build/native-tests/producer-mailbox-$sanitizers"
+"$repo_dir/build/native-tests/producer-mailbox-$sanitizers"
+
+"${CXX:-clang++}" -std=c++17 -O1 -g -fno-omit-frame-pointer -pthread \
+  "-fsanitize=$sanitizers" "$repo_dir/native/tests/producer_session_test.cpp" \
+  -o "$repo_dir/build/native-tests/producer-session-$sanitizers"
+"$repo_dir/build/native-tests/producer-session-$sanitizers"
+
+"${CXX:-clang++}" -std=c++17 -O1 -g -fno-omit-frame-pointer -pthread \
+  "-fsanitize=$sanitizers" "$repo_dir/native/tests/producer_wire_test.cpp" \
+  -o "$repo_dir/build/native-tests/producer-wire-$sanitizers"
+"$repo_dir/build/native-tests/producer-wire-$sanitizers"

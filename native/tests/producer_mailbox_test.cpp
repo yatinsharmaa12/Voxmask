@@ -29,6 +29,22 @@ int main() {
     for (float sample : out) assert(sample == 0);
     block.samples[0] = .25f;
 
+    // Transport delay must not renew the source-audio lifetime.
+    {
+        voxmask::ProducerMailbox delayed;
+        assert(delayed.publish(block, 104, 1000 + delayed.max_age_ns - 1));
+        delayed.read(104, 16, 1000 + delayed.max_age_ns, out.data());
+        for (size_t i = 0; i < 16; ++i) assert(out[i] == .25f);
+        delayed.read(104, 16, 1001 + delayed.max_age_ns, out.data());
+        for (size_t i = 0; i < 16; ++i) assert(out[i] == 0);
+        const auto limit = std::numeric_limits<uint64_t>::max();
+        assert(!delayed.publish(block, limit - 8, 1000));
+        delayed.read(limit - 8, 16, 1000, out.data());
+        for (size_t i = 0; i < 16; ++i) assert(out[i] == 0);
+        delayed.close(block.epoch);
+        assert(!delayed.publish(block, 104, 1000));
+    }
+
     // Concurrent readers must see finite PCM or silence while the writer rotates slots.
     std::atomic<bool> done{false};
     std::thread writer([&] {
