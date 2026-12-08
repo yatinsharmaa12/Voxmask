@@ -8,7 +8,7 @@ mkdir -p "$repo_dir/build/broker-tests"
 "${CXX:-clang++}" -std=c++17 -O1 -g -Wall -Wextra -fno-omit-frame-pointer -pthread \
   "-fsanitize=$sanitizers" -DVOXMASK_HAL_BROKER_TESTING -bundle \
   "$repo_dir/native/platform/macos/hal/VoxMaskSilent.cpp" \
-  -framework CoreAudio -framework CoreFoundation -lbsm \
+  -framework CoreAudio -framework CoreFoundation -framework Security -lbsm \
   -o "$repo_dir/build/broker-tests/hal-$sanitizers.bundle"
 "${CXX:-clang++}" -std=c++17 -O1 -g -Wall -Wextra -fno-omit-frame-pointer -pthread \
   "-fsanitize=$sanitizers" "$repo_dir/native/platform/macos/tests/broker_hal_test.cpp" \
@@ -20,3 +20,8 @@ mkdir -p "$repo_dir/build/broker-tests"
   -framework Security -framework CoreFoundation -lbsm \
   -o "$repo_dir/build/broker-tests/signed-peer-$sanitizers"
 "$repo_dir/build/broker-tests/signed-peer-$sanitizers"
+"${CXX:-clang++}" -std=c++17 -O1 -g -Wall -Wextra -fno-omit-frame-pointer -pthread \
+  "-fsanitize=$sanitizers" "$repo_dir/native/platform/macos/tests/supervisor_test.cpp" \
+  -framework Security -framework CoreFoundation -lbsm \
+  -o "$repo_dir/build/broker-tests/supervisor-$sanitizers"
+"$repo_dir/build/broker-tests/supervisor-$sanitizers"

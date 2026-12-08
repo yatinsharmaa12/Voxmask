@@ -6,7 +6,7 @@ case "$sanitizers" in address,undefined|thread) ;; *) echo 'Use address,undefine
 mkdir -p "$repo_dir/build/hal-tests"
 clang++ -std=c++17 -O1 -g -fno-omit-frame-pointer -DVOXMASK_HAL_TESTING "-fsanitize=$sanitizers" -bundle \
  "$repo_dir/native/platform/macos/hal/VoxMaskSilent.cpp" \
- -framework CoreAudio -framework CoreFoundation \
+ -framework CoreAudio -framework CoreFoundation -framework Security -lbsm \
  -o "$repo_dir/build/hal-tests/hal-$sanitizers.bundle"
 clang++ -std=c++17 -O1 -g -fno-omit-frame-pointer "-fsanitize=$sanitizers" \
  "$repo_dir/native/platform/macos/tests/hal_test.cpp" \

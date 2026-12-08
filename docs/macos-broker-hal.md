@@ -27,10 +27,11 @@ connection handshake and Mach receiver worker, into the actual HAL bundle's
   Its executable, service account, and consumer requirement are intentionally
   unresolved. No installer loads this template.
 
-The HAL worker connection entry points are enabled only in the dedicated
-`VOXMASK_HAL_BROKER_TESTING` bundle. The normal driver build still has no IPC
-connection or test injection symbols. This separation is deliberate until service
-provisioning and the actual audio-host trust policy have been qualified.
+Direct worker connection entry points are enabled only in the dedicated
+`VOXMASK_HAL_BROKER_TESTING` bundle. The normal driver now includes a connection
+supervisor, enabled only by an explicit build-time broker signing policy. The
+default build performs no lookup and remains silent. Test injection symbols never
+ship in the normal bundle. See [production connection configuration](macos-broker-configuration.md).
 
 ## Verified
 
@@ -68,9 +69,9 @@ on this development machine.
 2. Resolve the service domain and dedicated account, then generate an installable
    launchd configuration with absolute paths and controlled permissions. The
    service template does not grant sandbox access or install anything.
-3. Add production HAL service lookup, policy loading, and controlled reconnection;
-   qualify these inside the real AudioServerPlugIn host. Current connection tests
-   use a private service port and explicitly start the test worker.
+3. Qualify the implemented production HAL service lookup, policy configuration,
+   and controlled reconnection inside the real AudioServerPlugIn host. Supervisor
+   tests use a controlled resolver; installed sandbox access is not yet validated.
 4. Implement a validated converted-audio publisher. The shipping broker is silent,
    and must never route the raw-monitor harness to the endpoint.
 5. Review and test installation/rollback, then perform OS multi-client capture,

@@ -20,6 +20,9 @@ document the remaining release gates. This is not a completed voice-conversion a
 - Follow-up on 8 December: [broker-to-HAL integration](macos-broker-hal.md) passes
   in an isolated test host. A signed-peer policy and silent launchd broker executable
   build successfully; production configuration and installed-host wiring remain.
+- Production HAL service lookup and reconnection are now implemented behind an
+  explicit build-time signing policy. [Configuration tests](macos-broker-configuration.md)
+  pass; service provisioning and installed-host qualification remain.
 - One-command offline verification: `bash tools/verify-prototype.sh` from the project root.
 
 Build outputs are `bin/voxmask-audio` and, on macOS,

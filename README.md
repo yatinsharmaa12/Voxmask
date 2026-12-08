@@ -136,9 +136,11 @@ and mutes the session; it never falls back to direct microphone output.
 
 ## macOS virtual microphone prototype (M2)
 
+HAL build scripts require Python 3 in addition to the macOS SDK and C++ compiler.
+
 A separate silent AudioServerPlugIn is now implemented and builds as
 `build/macos/VoxMaskSilent.driver`. The source bundle has a tested audio mailbox,
-but no authenticated producer connection and cannot transform speech. Its isolated
+and optional authenticated broker connection code, but cannot transform speech. Its isolated
 interface, silence, and synthetic mailbox tests pass.
 
 ```sh
@@ -173,3 +175,7 @@ isolated host, including authenticated port handoff, worker shutdown, reconnecti
 and broker-crash silence. A signing-policy implementation and silent launchd broker
 executable are included. Production service configuration and installed-host
 integration remain gated; see [broker/HAL status](docs/macos-broker-hal.md).
+
+Production connection setup is now available as an opt-in build: supply a reviewed
+broker signing requirement to enable service lookup and automatic reconnection.
+The default bundle does not connect. See [configuration and deployment gates](docs/macos-broker-configuration.md).

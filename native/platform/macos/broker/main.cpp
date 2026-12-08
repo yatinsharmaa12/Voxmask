@@ -7,6 +7,12 @@
 
 namespace { volatile sig_atomic_t stopping = 0; void stop(int) { stopping = 1; } }
 int main(int argc, char** argv) {
+    if (argc == 3 && !std::strcmp(argv[1], "--validate-requirement")) {
+        voxmask::broker::SignedPeer policy(argv[2]);
+        if (!policy.valid()) { std::fprintf(stderr, "Invalid signing requirement\n"); return 2; }
+        std::puts("Signing requirement syntax is valid; identity authorization still requires review.");
+        return 0;
+    }
     if (argc != 3 || std::strcmp(argv[1], "--peer-requirement")) {
         std::fprintf(stderr, "Usage: voxmask-broker --peer-requirement '<designated consumer code requirement>'\n");
         return 2;

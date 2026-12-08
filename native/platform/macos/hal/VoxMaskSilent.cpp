@@ -1,4 +1,4 @@
-// Development-only silent AudioServerPlugIn. No physical input, IPC or inference.
+// Development AudioServerPlugIn. No physical input or inference; broker opt-in.
 #include <CoreAudio/AudioServerPlugIn.h>
 #include <CoreAudio/AudioHardware.h>
 #include <CoreFoundation/CFPlugInCOM.h>
@@ -11,6 +11,10 @@
 #include <algorithm>
 #include <time.h>
 #include "../../../audio/producer_mailbox.hpp"
+#include "../broker/supervisor.hpp"
+#ifndef VOXMASK_BROKER_REQUIREMENT
+#define VOXMASK_BROKER_REQUIREMENT ""
+#endif
 #ifdef VOXMASK_HAL_BROKER_TESTING
 #include "../broker/hal_worker.hpp"
 #endif
@@ -35,6 +39,13 @@ static_assert(std::atomic<UInt32>::is_always_lock_free,"lock-free state required
 AudioServerPlugInHostRef host=nullptr;
 UInt64 anchor=0;
 long double ticksPerFrame=0;
+uint64_t brokerFrame() noexcept {
+    if (ticksPerFrame <= 0) return 0;
+    return static_cast<uint64_t>((mach_absolute_time() - anchor) / ticksPerFrame);
+}
+voxmask::broker::Supervisor brokerSupervisor(producerMailbox, brokerFrame);
+std::mutex initializeMutex;
+bool initialized=false;
 struct Client { UInt32 id=0; bool occupied=false,started=false; };
 std::array<Client,64> clients{};
 std::mutex clientsMutex; // control functions only, never used by timestamp/IO callbacks
@@ -179,9 +190,14 @@ HRESULT query(void *d,REFIID uuid,LPVOID *out){
 }
 OSStatus initialize(AudioServerPlugInDriverRef d,AudioServerPlugInHostRef h){
     if(d!=driver || !h)return kAudioHardwareIllegalOperationError;
+    std::lock_guard<std::mutex> lock(initializeMutex);
+    if(initialized)return h==host?noErr:kAudioHardwareIllegalOperationError;
     host=h;mach_timebase_info_data_t tb{};mach_timebase_info(&tb);
     ticksPerFrame=(1000000000.0L/rate)*tb.denom/tb.numer;
-    anchor=mach_absolute_time();return noErr;
+    anchor=mach_absolute_time();
+    initialized=true;
+    brokerSupervisor.start(VOXMASK_BROKER_REQUIREMENT);
+    return noErr;
 }
 OSStatus createDevice(AudioServerPlugInDriverRef,CFDictionaryRef,const AudioServerPlugInClientInfo *,AudioObjectID *){return kAudioHardwareUnsupportedOperationError;}
 OSStatus destroyDevice(AudioServerPlugInDriverRef,AudioObjectID){return kAudioHardwareUnsupportedOperationError;}
@@ -329,10 +345,6 @@ extern "C" __attribute__((visibility("default"))) void VoxMaskTestClose(uint64_t
 
 #ifdef VOXMASK_HAL_BROKER_TESTING
 namespace {
-uint64_t brokerFrame() noexcept {
-    if (ticksPerFrame <= 0) return 0;
-    return static_cast<uint64_t>((mach_absolute_time() - anchor) / ticksPerFrame);
-}
 voxmask::broker::HalWorker brokerWorker(producerMailbox, brokerFrame);
 struct TestPeer { pid_t pid; uid_t uid; };
 bool authorizeTestPeer(audit_token_t peer, void* context) noexcept {
