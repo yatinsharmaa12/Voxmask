@@ -23,6 +23,10 @@ document the remaining release gates. This is not a completed voice-conversion a
 - Production HAL service lookup and reconnection are now implemented behind an
   explicit build-time signing policy. [Configuration tests](macos-broker-configuration.md)
   pass; service provisioning and installed-host qualification remain.
+- A [development provisioning package](macos-provisioning.md) is staged with frozen
+  broker/driver artifacts, signing policies, a launchd plist, integrity checks, and
+  an installed-driver rollback snapshot. Installation remains explicitly unapproved
+  and unperformed pending identity/account/sandbox review.
 - One-command offline verification: `bash tools/verify-prototype.sh` from the project root.
 
 Build outputs are `bin/voxmask-audio` and, on macOS,

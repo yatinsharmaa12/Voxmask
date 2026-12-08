@@ -179,3 +179,7 @@ integration remain gated; see [broker/HAL status](docs/macos-broker-hal.md).
 Production connection setup is now available as an opt-in build: supply a reviewed
 broker signing requirement to enable service lookup and automatic reconnection.
 The default bundle does not connect. See [configuration and deployment gates](docs/macos-broker-configuration.md).
+
+A hash-pinned local-development provisioning package and rollback snapshot are
+now staged and verified. See [provisioning status](docs/macos-provisioning.md) for
+the candidate identities and outstanding installation gates. No service was installed.
